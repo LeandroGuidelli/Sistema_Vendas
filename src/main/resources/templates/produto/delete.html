@@ -1,42 +1,106 @@
 <!DOCTYPE html>
-<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
-    <title>Excluir Produto</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excluir Produto - Sistema de Vendas</title>
     <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
+    <style>
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+    </style>
 </head>
 <body>
-<div class="container mt-4">
-    <h1>Excluir Produto</h1>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}">🛒 Sistema de Vendas</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/clientes}">Clientes</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" th:href="@{/produtos}">Produtos</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                        <a class="nav-link" th:href="@{/usuarios}">Usuários</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <form th:action="@{/logout}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-outline-light btn-sm">
+                                Sair (<span sec:authentication="name">user</span>)
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
 
-    <div class="alert alert-danger">
-        <p>Tem certeza que deseja excluir o produto <strong th:text="${produto.nome}"></strong>?</p>
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card border-danger">
+                    <div class="card-header bg-danger text-white">
+                        <h4 class="mb-0">⚠️ Confirmar Exclusão</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-warning">
+                            <strong>Atenção!</strong> Esta ação não pode ser desfeita.
+                        </div>
+
+                        <p class="lead">
+                            Tem certeza que deseja excluir o produto abaixo?
+                        </p>
+
+                        <table class="table table-bordered">
+                            <tr>
+                                <th>ID:</th>
+                                <td th:text="${produto.id}"></td>
+                            </tr>
+                            <tr>
+                                <th>Nome:</th>
+                                <td th:text="${produto.nome}"></td>
+                            </tr>
+                            <tr>
+                                <th>Descrição:</th>
+                                <td th:text="${produto.descricao}"></td>
+                            </tr>
+                            <tr>
+                                <th>Preço:</th>
+                                <td th:text="${#numbers.formatDecimal(produto.preco, 1, 'COMMA', 2, 'POINT')}"></td>
+                            </tr>
+                            <tr>
+                                <th>Estoque:</th>
+                                <td th:text="${produto.quantidadeEmEstoque}"></td>
+                            </tr>
+                        </table>
+
+                        <form th:action="@{/produtos/delete/{id}(id=${produto.id})}" method="post">
+                            <input type="hidden" name="id" th:value="${produto.id}">
+                            <div class="d-flex justify-content-between">
+                                <a th:href="@{/produtos}" class="btn btn-secondary">
+                                    ← Cancelar
+                                </a>
+                                <button type="submit" class="btn btn-danger">
+                                    🗑️ Confirmar Exclusão
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <table class="table table-bordered">
-        <tr>
-            <th>Nome</th>
-            <td th:text="${produto.nome}"></td>
-        </tr>
-        <tr>
-            <th>Descrição</th>
-            <td th:text="${produto.descricao}"></td>
-        </tr>
-        <tr>
-            <th>Preço</th>
-            <td th:text="${produto.preco}"></td>
-        </tr>
-        <tr>
-            <th>Quantidade em Estoque</th>
-            <td th:text="${produto.quantidadeEmEstoque}"></td>
-        </tr>        
-    </table>
-
-    <form th:action="@{/produtos/delete/{id}(id=${produto.id})}" method="post">
-        <button type="submit" class="btn btn-danger">Confirmar Exclusão</button>
-        <a th:href="@{/produtos}" class="btn btn-secondary">Cancelar</a>
-    </form>
-</div>
-<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+    <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
 </body>
 </html>

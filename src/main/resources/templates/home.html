@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Vendas</title>
+    <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
+    <style>
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+        .card-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+        .welcome-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 0;
+            margin-bottom: 40px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}">🛒 Sistema de Vendas</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/clientes}">Clientes</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/produtos}">Produtos</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                        <a class="nav-link" th:href="@{/usuarios}">Usuários</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" 
+                           data-bs-toggle="dropdown" aria-expanded="false">
+                            <span sec:authentication="name">Usuário</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+                            <li><a class="dropdown-item" th:href="@{/perfil}">👤 Meu Perfil</a></li>
+                            <li>
+                                <span class="dropdown-item-text">
+                                    <small class="text-muted">Roles:</small><br>
+                                    <span sec:authentication="authorities">Roles</span>
+                                </span>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form th:action="@{/logout}" method="post" class="px-3">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                                        Sair
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Welcome Section -->
+    <section class="welcome-section">
+        <div class="container text-center">
+            <h1>Bem-vindo ao Sistema de Vendas</h1>
+            <p class="lead">
+                Olá, <strong sec:authentication="name">Usuário</strong>! 
+                Gerencie clientes, produtos e muito mais.
+            </p>
+        </div>
+    </section>
+
+    <!-- Cards de Navegação -->
+    <div class="container">
+        <div class="row g-4">
+            <!-- Card Clientes -->
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <div class="card-icon">👥</div>
+                        <h5 class="card-title">Clientes</h5>
+                        <p class="card-text text-muted">
+                            Cadastre e gerencie os clientes do sistema.
+                        </p>
+                        <a th:href="@{/clientes}" class="btn btn-primary">
+                            Acessar Clientes
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card Produtos -->
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <div class="card-icon">📦</div>
+                        <h5 class="card-title">Produtos</h5>
+                        <p class="card-text text-muted">
+                            Controle o estoque e cadastre novos produtos.
+                        </p>
+                        <a th:href="@{/produtos}" class="btn btn-primary">
+                            Acessar Produtos
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card Usuários (apenas para ADMIN) -->
+            <div class="col-md-4" sec:authorize="hasRole('ADMIN')">
+                <div class="card h-100 border-warning">
+                    <div class="card-body text-center">
+                        <div class="card-icon">🔐</div>
+                        <h5 class="card-title">Usuários</h5>
+                        <p class="card-text text-muted">
+                            Gerencie usuários e permissões do sistema.
+                        </p>
+                        <a th:href="@{/usuarios}" class="btn btn-warning">
+                            Acessar Usuários
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Informações do Usuário -->
+        <div class="row mt-5">
+            <div class="col-12">
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <h5 class="card-title">📋 Informações da Sessão</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p class="mb-1">
+                                    <strong>Usuário logado:</strong> 
+                                    <span sec:authentication="name">email</span>
+                                </p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-1">
+                                    <strong>Permissões:</strong> 
+                                    <span sec:authentication="authorities">roles</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-5 py-4 bg-dark text-white text-center">
+        <div class="container">
+            <p class="mb-0">Sistema de Vendas &copy; 2024 - Spring Security Implementado</p>
+        </div>
+    </footer>
+
+    <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

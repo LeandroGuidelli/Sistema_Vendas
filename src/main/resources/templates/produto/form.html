@@ -1,43 +1,149 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
-    <title th:unless="${produto.id == null}">Edição de Produto</title>
-    <title th:if="${produto.id == null}">Cadastro de Produto</title>
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Produto - Sistema de Vendas</title>
     <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
+    <style>
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+    </style>
 </head>
 <body>
-<div class="container mt-5">
-    <h2 th:text="${produto.id == null} ? 'Novo Produto' : 'Editar Produto'"></h2>
-    <form th:action="@{${produto.id == null} ? '/produtos/novo' : '/produtos/edit/' + ${produto.id}}" th:object="${produto}" method="post">
-        <div class="mb-3">
-            <label for="nome" class="form-label">Nome</label>
-            <input type="text" class="form-control" id="nome" th:field="*{nome}">
-            <div class="text-danger" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></div>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}">🛒 Sistema de Vendas</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/clientes}">Clientes</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" th:href="@{/produtos}">Produtos</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                        <a class="nav-link" th:href="@{/usuarios}">Usuários</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <form th:action="@{/logout}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-outline-light btn-sm">
+                                Sair (<span sec:authentication="name">user</span>)
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
         </div>
+    </nav>
 
-        <div class="mb-3">
-            <label for="descricao" class="form-label">Descricao</label>
-            <input type="text" class="form-control" id="descricao" th:field="*{descricao}">
-            <div class="text-danger" th:if="${#fields.hasErrors('descricao')}" th:errors="*{descricao}"></div>
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0" th:text="${produto.id == null} ? '🆕 Novo Produto' : '✏️ Editar Produto'">
+                            Produto
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="${produto.id == null} ? @{/produtos/novo} : @{/produtos/edit/{id}(id=${produto.id})}" 
+                              method="post" 
+                              th:object="${produto}">
+                            
+                            <input type="hidden" th:field="*{id}">
+
+                            <!-- Nome -->
+                            <div class="mb-3">
+                                <label for="nome" class="form-label">Nome *</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       th:class="${#fields.hasErrors('nome')} ? 'form-control is-invalid' : 'form-control'"
+                                       id="nome" 
+                                       th:field="*{nome}" 
+                                       placeholder="Nome do produto"
+                                       maxlength="100"
+                                       required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}">
+                                    Erro
+                                </div>
+                            </div>
+
+                            <!-- Descrição -->
+                            <div class="mb-3">
+                                <label for="descricao" class="form-label">Descrição *</label>
+                                <textarea class="form-control" 
+                                          th:class="${#fields.hasErrors('descricao')} ? 'form-control is-invalid' : 'form-control'"
+                                          id="descricao" 
+                                          th:field="*{descricao}" 
+                                          placeholder="Descrição do produto"
+                                          rows="3"
+                                          maxlength="255"
+                                          required></textarea>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('descricao')}" th:errors="*{descricao}">
+                                    Erro
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <!-- Preço -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="preco" class="form-label">Preço (R$) *</label>
+                                    <input type="number" 
+                                           class="form-control"
+                                           th:class="${#fields.hasErrors('preco')} ? 'form-control is-invalid' : 'form-control'"
+                                           id="preco" 
+                                           th:field="*{preco}" 
+                                           placeholder="0.00"
+                                           step="0.01"
+                                           min="0.01"
+                                           required>
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('preco')}" th:errors="*{preco}">
+                                        Erro
+                                    </div>
+                                </div>
+
+                                <!-- Quantidade em Estoque -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="quantidadeEmEstoque" class="form-label">Quantidade em Estoque *</label>
+                                    <input type="number" 
+                                           class="form-control"
+                                           th:class="${#fields.hasErrors('quantidadeEmEstoque')} ? 'form-control is-invalid' : 'form-control'"
+                                           id="quantidadeEmEstoque" 
+                                           th:field="*{quantidadeEmEstoque}" 
+                                           placeholder="0"
+                                           min="0"
+                                           required>
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('quantidadeEmEstoque')}" th:errors="*{quantidadeEmEstoque}">
+                                        Erro
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Botões -->
+                            <div class="d-flex justify-content-between mt-4">
+                                <a th:href="@{/produtos}" class="btn btn-secondary">
+                                    ← Cancelar
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    💾 Salvar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
         </div>
+    </div>
 
-        <div class="mb-3">
-            <label for="preco" class="form-label">Preço</label>
-            <input type="number" step="0.01" class="form-control" id="preco" th:field="*{preco}">
-            <div class="text-danger" th:if="${#fields.hasErrors('preco')}" th:errors="*{preco}"></div>
-        </div>
-
-        <div class="mb-3">
-            <label for="quantidadeEmEstoque" class="form-label">Quantidade em Estoque</label>
-            <input type="number" class="form-control" id="quantidadeEmEstoque" th:field="*{quantidadeEmEstoque}">
-            <div class="text-danger" th:if="${#fields.hasErrors('quantidadeEmEstoque')}" th:errors="*{quantidadeEmEstoque}"></div>
-        </div>        
-
-        <button type="submit" class="btn btn-primary">Salvar</button>
-        <a th:href="@{/produtos}" class="btn btn-secondary">Cancelar</a>
-    </form>
-</div>
+    <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
 </body>
 </html>
